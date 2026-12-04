@@ -65,10 +65,10 @@ c4.metric("🏭 Crusher Output", f"{crusher_tph} TPH", f"Crushing" if active_sta
 
 st.divider()
 
-def show_video_or_placeholder(video_file, placeholder_icon, stage_num):
+def show_video_or_placeholder(video_file, placeholder_icon, stage_num, unique_key):
     if os.path.exists(video_file):
         try:
-            st.video(video_file, autoplay=True, loop=True, muted=True)
+            st.video(video_file, autoplay=True, loop=True, muted=True, key=unique_key)
             return True
         except Exception as e:
             st.error(f"Video error: {e}")
@@ -76,29 +76,12 @@ def show_video_or_placeholder(video_file, placeholder_icon, stage_num):
             return False
     else:
         if stage_num == 0:
-            st.markdown(f"""
-            <div class="video-placeholder" style="flex-direction:column;">
-                <div style="font-size:70px; animation: dig 2s ease-in-out infinite;">⛏️</div>
-                <div style="font-size:14px; color:white; margin-top:10px;">LOADING - Demo<br>{video_file}</div>
-            </div>
-            <style>@keyframes dig {{0%,100%{{transform:rotate(0deg)}}50%{{transform:rotate(-20deg)}}}}</style>
-            """, unsafe_allow_html=True)
+            st.markdown(f'<div class="video-placeholder">⛏️</div>', unsafe_allow_html=True)
         elif stage_num == 1:
-            st.markdown(f"""
-            <div class="video-placeholder" style="flex-direction:column;">
-                <div style="font-size:70px; animation: haul 3s linear infinite;">🚚</div>
-                <div style="font-size:14px; color:white; margin-top:10px;">HAULING - Demo<br>{video_file}</div>
-            </div>
-            <style>@keyframes haul {{0%{{transform:translateX(-50px)}}100%{{transform:translateX(50px)}}}}</style>
-            """, unsafe_allow_html=True)
+            st.markdown(f'<div class="video-placeholder">🚚</div>', unsafe_allow_html=True)
         else:
-            st.markdown(f"""
-            <div class="video-placeholder" style="flex-direction:column;">
-                <div style="font-size:70px; animation: crush 1s ease-in-out infinite;">🏭</div>
-                <div style="font-size:14px; color:white; margin-top:10px;">CRUSHER - Demo<br>{video_file}</div>
-            </div>
-            <style>@keyframes crush {{0%,100%{{transform:scale(1)}}50%{{transform:scale(1.2)}}}}</style>
-            """, unsafe_allow_html=True)
+            st.markdown(f'<div class="video-placeholder">🏭</div>', unsafe_allow_html=True)
+        st.caption(f"Upload {video_file}")
         return False
 
 col1, col2, col3 = st.columns(3)
@@ -107,56 +90,28 @@ with col1:
     border_class = "stage-active" if active_stage==0 else "stage-inactive"
     st.markdown(f'<div class="{border_class}">', unsafe_allow_html=True)
     st.subheader("1️⃣ LOADING")
-    show_video_or_placeholder("01_loading[1].mp4", "⛏️", 0)
+    show_video_or_placeholder("01_loading[1].mp4", "⛏️", 0, "video_loading")
     if active_stage==0:
         st.success("🔴 LIVE: Bucket loading")
-    else:
-        st.caption("Standby")
     st.markdown('</div>', unsafe_allow_html=True)
 
 with col2:
     border_class = "stage-active" if active_stage==1 else "stage-inactive"
     st.markdown(f'<div class="{border_class}">', unsafe_allow_html=True)
     st.subheader("2️⃣ HAULING")
-    show_video_or_placeholder("02_hauling[1].mp4", "🚚", 1)
+    show_video_or_placeholder("02_hauling[1].mp4", "🚚", 1, "video_hauling")
     if active_stage==1:
         st.success("🔴 LIVE: On haul road")
-    else:
-        st.caption("Standby")
     st.markdown('</div>', unsafe_allow_html=True)
 
 with col3:
     border_class = "stage-active" if active_stage==2 else "stage-inactive"
     st.markdown(f'<div class="{border_class}">', unsafe_allow_html=True)
     st.subheader("3️⃣ CRUSHER")
-    show_video_or_placeholder("03_crusher[1].mp4", "🏭", 2)
+    show_video_or_placeholder("03_crusher[1].mp4", "🏭", 2, "video_crusher")
     if active_stage==2:
         st.success("🔴 LIVE: Rocks to crusher")
-    else:
-        st.caption("Standby")
     st.markdown('</div>', unsafe_allow_html=True)
 
 st.divider()
-st.subheader("🔁 Continuous Flow")
-st.code("""
-LOOP: Loading (3s) -> Hauling (3s) -> Crusher (3s) -> Repeat
-Demo = Auto cycle | ESP32 = Sensor trigger
-""")
-
-col_a, col_b = st.columns([2,1])
-with col_a:
-    st.subheader("📈 Cycle Performance")
-    df = pd.DataFrame({
-        "Cycle": list(range(1, 11)),
-        "Loading (s)": [random.randint(175, 185) for _ in range(10)],
-        "Hauling (s)": [random.randint(420, 480) for _ in range(10)],
-        "Crusher (s)": [random.randint(120, 140) for _ in range(10)],
-    })
-    st.line_chart(df.set_index("Cycle"))
-
-with col_b:
-    st.subheader("🛰️ ESP32 JSON")
-    if st.session_state.esp32_connected:
-        st.json({"stage": stage_names[active_stage], "weight": load_weight, "speed": haul_speed, "crusher_tph": crusher_tph, "timestamp": datetime.now().isoformat(), "continuous": True})
-
-st.caption("v6.1 FIXED for [1] files | No Crash | Continuous 3-Stage | ESP32 Ready")
+st.caption("v6.2 FIXED - Unique keys for videos | Continuous 3-Stage | ESP32 Ready")
