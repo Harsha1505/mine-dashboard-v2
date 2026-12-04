@@ -1,74 +1,71 @@
 import streamlit as st
 import random
 from datetime import datetime
+import os
 
-st.set_page_config(layout="wide", page_title="Mine Dashboard", page_icon="⛏️")
+st.set_page_config(layout="wide", page_title="Mine Dashboard - Dusty", page_icon="⛏️")
 
-st.title("⛏️ CONTINUOUS MINE OPERATIONS - 3 STAGE")
+if 'esp32_connected' not in st.session_state:
+    st.session_state.esp32_connected = False
 
-# Continuous cycle - every 3 sec changes
+st.title("⛏️ CONTINUOUS MINE OPS - DUSTY 3 STAGE")
+st.caption(f"Live: {datetime.now().strftime('%H:%M:%S')} | Heavy Soil Dust")
+
+# ESP32
+esp32_toggle = st.toggle("Connect ESP32", value=st.session_state.esp32_connected)
+st.session_state.esp32_connected = esp32_toggle
+
 sec = datetime.now().second % 9
-stage = 0 if sec < 3 else 1 if sec < 6 else 2
-names = ["LOADING", "HAULING", "CRUSHER"]
-
-st.markdown("""
-<style>
-.haul-road { background: linear-gradient(to bottom, #FF6B35, #4A00E0); height: 250px; position: relative; overflow: hidden; border-radius: 15px; margin: 20px 0; }
-.road { position: absolute; bottom: 0; width: 100%; height: 60px; background: #5D2E0F; border-top: 4px dashed #FFD700; }
-.dumper { position: absolute; bottom: 25px; font-size: 60px; animation: move 6s linear infinite; }
-@keyframes move { 0%{left:-100px} 100%{left:110%} }
-.excav { position: absolute; bottom: 25px; left: 45%; font-size: 70px; }
-.arm { position: absolute; bottom: 60px; left: 52%; font-size: 50px; animation: dig 2s ease-in-out infinite; transform-origin: left; }
-@keyframes dig { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-30deg)} }
-.stage-active { border: 3px solid #00FF00; box-shadow: 0 0 20px #00FF00; }
-.stage-inactive { opacity: 0.5; }
-</style>
-""", unsafe_allow_html=True)
+active_stage = 0 if sec < 3 else 1 if sec < 6 else 2
+stage_names = ["LOADING", "HAULING", "CRUSHER"]
 
 c1, c2, c3, c4 = st.columns(4)
-c1.metric("STAGE", names[stage], f"{stage+1}/3")
-c2.metric("Load", f"{random.randint(90,110)} Tons")
-c3.metric("Speed", f"{random.randint(20,30)} km/h")
-c4.metric("Crusher", f"{random.randint(170,220)} TPH")
+c1.metric("STAGE", stage_names[active_stage], f"{active_stage+1}/3")
+c2.metric("Load", f"{random.randint(95,105)} Tons")
+c3.metric("Dust PM10", f"{random.randint(75,95)}%")
+c4.metric("Crusher", f"{random.randint(180,210)} TPH")
 
-# Animated haul road - NO VIDEO
-st.markdown(f"""
-<div class="haul-road">
-    <div class="road"></div>
-    <div class="dumper">🚚</div>
-    <div class="excav">🚜</div>
-    <div class="arm">🦾</div>
-</div>
-""", unsafe_allow_html=True)
-
-# 3 stages
-col1, col2, col3 = st.columns(3)
-with col1:
-    st.markdown(f'<div class="{"stage-active" if stage==0 else "stage-inactive"}" style="padding:10px; border-radius:10px; text-align:center;">', unsafe_allow_html=True)
-    st.subheader("1️⃣ LOADING")
-    st.markdown('<div style="font-size:80px; text-align:center;">⛏️</div>', unsafe_allow_html=True)
-    st.write("Excavator loading CAT 777")
-    if stage==0:
-        st.success("LIVE")
-    st.markdown('</div>', unsafe_allow_html=True)
-
-with col2:
-    st.markdown(f'<div class="{"stage-active" if stage==1 else "stage-inactive"}" style="padding:10px; border-radius:10px; text-align:center;">', unsafe_allow_html=True)
-    st.subheader("2️⃣ HAULING")
-    st.markdown('<div style="font-size:80px; text-align:center;">🚚</div>', unsafe_allow_html=True)
-    st.write("100 Tons on haul road")
-    if stage==1:
-        st.success("LIVE")
-    st.markdown('</div>', unsafe_allow_html=True)
-
-with col3:
-    st.markdown(f'<div class="{"stage-active" if stage==2 else "stage-inactive"}" style="padding:10px; border-radius:10px; text-align:center;">', unsafe_allow_html=True)
-    st.subheader("3️⃣ CRUSHER")
-    st.markdown('<div style="font-size:80px; text-align:center;">🏭</div>', unsafe_allow_html=True)
-    st.write("Dumping to crusher")
-    if stage==2:
-        st.success("LIVE")
-    st.markdown('</div>', unsafe_allow_html=True)
+# Dusty GIF - if exists show, else CSS animation
+if os.path.exists("mine_continuous_DUSTY.gif"):
+    st.image("mine_continuous_DUSTY.gif", caption="Continuous Dusty Operation - Loading → Hauling → Crusher")
+else:
+    st.markdown("""
+    <div style="background: linear-gradient(135deg, #8B4513, #D2B48C); height: 300px; border-radius:15px; position:relative; overflow:hidden;">
+        <div style="position:absolute; top:50%; left:20%; font-size:80px; animation: dust1 2s infinite;">⛏️</div>
+        <div style="position:absolute; top:50%; left:50%; font-size:80px; animation: dust2 3s infinite;">🚚</div>
+        <div style="position:absolute; top:50%; left:80%; font-size:80px; animation: dust3 1s infinite;">🏭</div>
+        <div style="position:absolute; bottom:20px; width:100%; text-align:center; color:white; font-weight:bold;">💨 Heavy Soil Dust Effect - Continuous Loop</div>
+    </div>
+    <style>
+    @keyframes dust1 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    @keyframes dust2 { 0%{transform:translateX(-50px)} 100%{transform:translateX(50px)} }
+    @keyframes dust3 { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
+    </style>
+    """, unsafe_allow_html=True)
 
 st.divider()
-st.caption("v7 SIMPLE | No video | No error | Continuous 3-stage | ESP32 Ready")
+
+# 3 stages with dusty images
+col1, col2, col3 = st.columns(3)
+with col1:
+    st.subheader("1️⃣ LOADING - Dusty")
+    st.markdown('<div style="font-size:80px; text-align:center;">⛏️💨</div>', unsafe_allow_html=True)
+    st.caption("Heavy dust when loading")
+    if active_stage==0:
+        st.success("LIVE: Dust 85%")
+
+with col2:
+    st.subheader("2️⃣ HAULING - Dust Trail")
+    st.markdown('<div style="font-size:80px; text-align:center;">🚚💨</div>', unsafe_allow_html=True)
+    st.caption("Massive dust trail")
+    if active_stage==1:
+        st.success("LIVE: Dust trail")
+
+with col3:
+    st.subheader("3️⃣ CRUSHER - Explosion")
+    st.markdown('<div style="font-size:80px; text-align:center;">🏭💨</div>', unsafe_allow_html=True)
+    st.caption("Dust explosion at crusher")
+    if active_stage==2:
+        st.success("LIVE: Dust explosion")
+
+st.caption("v8.0 DUSTY | Heavy Soil Dust | Continuous | ESP32 Ready")
